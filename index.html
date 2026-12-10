@@ -1,0 +1,167 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101018">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>SimpleSet V1.0</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  background: #101018;
+  color: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.app {
+  width: 100%;
+  max-width: 440px;
+  text-align: center;
+}
+
+h1 {
+  font-size: 30px;
+  margin: 0 0 5px;
+}
+
+.version {
+  color: #a5a1b5;
+  font-size: 13px;
+  margin-bottom: 28px;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  color: white;
+}
+
+.counter {
+  width: 100%;
+  min-height: 320px;
+  border: 1px solid #51436f;
+  border-radius: 30px;
+  background: linear-gradient(145deg, #302449, #211b35);
+  padding: 30px 10px;
+}
+
+.counter:active {
+  background: #49366c;
+  transform: scale(0.98);
+}
+
+.label {
+  display: block;
+  font-size: 17px;
+  color: #c4b5fd;
+}
+
+.number {
+  display: block;
+  font-size: clamp(80px, 28vw, 130px);
+  font-weight: 800;
+  line-height: 1.5;
+  color: #c4b5fd;
+}
+
+.tap {
+  display: block;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.controls {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.controls button {
+  flex: 1;
+  padding: 18px 10px;
+  font-size: 17px;
+  font-weight: bold;
+  background: #242432;
+  border: 1px solid #414151;
+  border-radius: 16px;
+}
+
+.controls button:active {
+  background: #414151;
+}
+
+.footer {
+  margin-top: 25px;
+  font-size: 12px;
+  color: #858196;
+}
+</style>
+</head>
+
+<body>
+
+<main class="app">
+
+  <h1>SimpleSet</h1>
+  <div class="version">WORKOUT COUNTER · V1.0</div>
+
+  <button class="counter" id="add">
+    <span class="label">จำนวนเซตที่ทำเสร็จ</span>
+    <span class="number" id="count" aria-live="polite">0</span>
+    <span class="tap">＋ แตะเมื่อจบเซต</span>
+  </button>
+
+  <div class="controls">
+    <button id="minus">− ลดเซต</button>
+    <button id="reset">↻ เริ่มใหม่</button>
+  </div>
+
+  <div class="footer">SimpleSet V1.0</div>
+
+</main>
+
+<script>
+"use strict";
+
+let count = 0;
+
+const display = document.getElementById("count");
+
+function update() {
+  display.textContent = count;
+}
+
+document.getElementById("add").addEventListener("click", () => {
+  count++;
+  update();
+});
+
+document.getElementById("minus").addEventListener("click", () => {
+  count = Math.max(0, count - 1);
+  update();
+});
+
+document.getElementById("reset").addEventListener("click", () => {
+  count = 0;
+  update();
+});
+</script>
+
+</body>
+</html>

@@ -4,9 +4,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#101018">
+<meta name="theme-color" content="#241936">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>SimpleSet V1.0</title>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>SimpleSet V1.0.1</title>
 
 <style>
 * {
@@ -14,152 +15,247 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-body {
+html, body {
   margin: 0;
-  background: #101018;
-  color: #ffffff;
-  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-  min-height: 100dvh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-}
-
-.app {
   width: 100%;
-  max-width: 440px;
-  text-align: center;
-}
-
-h1 {
-  font-size: 30px;
-  margin: 0 0 5px;
-}
-
-.version {
-  color: #a5a1b5;
-  font-size: 13px;
-  margin-bottom: 28px;
-}
-
-button {
-  font-family: inherit;
-  cursor: pointer;
-  touch-action: manipulation;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #241936;
+  color: white;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
   user-select: none;
   -webkit-user-select: none;
-  color: white;
+  -webkit-touch-callout: none;
 }
 
-.counter {
+#counter {
+  position: fixed;
+  inset: 0;
   width: 100%;
-  min-height: 320px;
-  border: 1px solid #51436f;
-  border-radius: 30px;
-  background: linear-gradient(145deg, #302449, #211b35);
-  padding: 30px 10px;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  border-radius: 0;
+  background: #241936;
+  color: white;
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
 }
 
-.counter:active {
-  background: #49366c;
-  transform: scale(0.98);
+#counter.flash {
+  background: #16803d;
 }
 
 .label {
-  display: block;
-  font-size: 17px;
+  font-size: 20px;
   color: #c4b5fd;
 }
 
-.number {
-  display: block;
-  font-size: clamp(80px, 28vw, 130px);
-  font-weight: 800;
-  line-height: 1.5;
-  color: #c4b5fd;
+#count {
+  font-size: clamp(70px, 40vw, 240px);
+  font-weight: 900;
+  line-height: 1.4;
+  color: #e0d7ff;
 }
 
 .tap {
-  display: block;
-  font-size: 20px;
+  font-size: 22px;
   font-weight: bold;
 }
 
-.controls {
-  display: flex;
-  gap: 12px;
-  margin-top: 16px;
-}
-
-.controls button {
-  flex: 1;
-  padding: 18px 10px;
-  font-size: 17px;
-  font-weight: bold;
-  background: #242432;
-  border: 1px solid #414151;
-  border-radius: 16px;
-}
-
-.controls button:active {
-  background: #414151;
-}
-
-.footer {
-  margin-top: 25px;
+.version {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  left: 16px;
   font-size: 12px;
-  color: #858196;
+  color: #a5a1b5;
+  pointer-events: none;
+}
+
+#settings {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  right: 12px;
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: transparent;
+  color: #c4b5fd;
+  font-size: 26px;
+  touch-action: manipulation;
+}
+
+#menu {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: #17131f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+#menu[hidden] {
+  display: none;
+}
+
+.panel {
+  width: 100%;
+  max-width: 360px;
+  text-align: center;
+}
+
+.panel button {
+  width: 100%;
+  padding: 20px;
+  margin: 8px 0;
+  border: 1px solid #51436f;
+  border-radius: 14px;
+  background: #393349;
+  color: white;
+  font-family: inherit;
+  font-size: 20px;
+  touch-action: manipulation;
+}
+
+.panel .danger {
+  background: #8b2836;
 }
 </style>
 </head>
 
 <body>
 
-<main class="app">
+<button id="counter" aria-label="เพิ่มจำนวน 1">
+  <span class="label">จำนวนที่ทำเสร็จ</span>
+  <span id="count" aria-live="polite">0</span>
+  <span class="tap">แตะที่ไหนก็ได้ +1</span>
+</button>
 
-  <h1>SimpleSet</h1>
-  <div class="version">WORKOUT COUNTER · V1.0</div>
+<div class="version">SimpleSet V1.0.1</div>
 
-  <button class="counter" id="add">
-    <span class="label">จำนวนเซตที่ทำเสร็จ</span>
-    <span class="number" id="count" aria-live="polite">0</span>
-    <span class="tap">＋ แตะเมื่อจบเซต</span>
-  </button>
+<button id="settings" aria-label="ตั้งค่า">⚙</button>
 
-  <div class="controls">
-    <button id="minus">− ลดเซต</button>
-    <button id="reset">↻ เริ่มใหม่</button>
+<div id="menu" hidden>
+  <div class="panel">
+    <h2>จัดการตัวนับ</h2>
+    <button id="minus">− ลดจำนวน 1</button>
+    <button id="reset" class="danger">รีเซ็ตเป็น 0</button>
+    <button id="close">กลับไปนับต่อ</button>
   </div>
-
-  <div class="footer">SimpleSet V1.0</div>
-
-</main>
+</div>
 
 <script>
 "use strict";
 
 let count = 0;
+let flashTimer;
+let wakeLock = null;
+let wakePending = false;
 
+const counter = document.getElementById("counter");
 const display = document.getElementById("count");
+const menu = document.getElementById("menu");
 
 function update() {
   display.textContent = count;
+  display.style.fontSize =
+    count >= 1000 ? "22vw" :
+    count >= 100 ? "30vw" : "";
 }
 
-document.getElementById("add").addEventListener("click", () => {
+function addCount() {
+  if (!menu.hidden) return;
+
   count++;
   update();
+
+  clearTimeout(flashTimer);
+  counter.classList.add("flash");
+
+  flashTimer = setTimeout(() => {
+    counter.classList.remove("flash");
+  }, 150);
+
+  keepAwake();
+}
+
+counter.addEventListener("pointerdown", event => {
+  if (!event.isPrimary || event.button !== 0) return;
+
+  event.preventDefault();
+  addCount();
 });
 
-document.getElementById("minus").addEventListener("click", () => {
-  count = Math.max(0, count - 1);
-  update();
+counter.addEventListener("click", event => {
+  if (event.detail === 0) {
+    addCount();
+  }
 });
 
-document.getElementById("reset").addEventListener("click", () => {
-  count = 0;
-  update();
+counter.addEventListener("contextmenu", event => {
+  event.preventDefault();
+});
+
+document.getElementById("settings")
+  .addEventListener("click", () => {
+    menu.hidden = false;
+    counter.disabled = true;
+  });
+
+function closeMenu() {
+  menu.hidden = true;
+  counter.disabled = false;
+}
+
+document.getElementById("minus")
+  .addEventListener("click", () => {
+    count = Math.max(0, count - 1);
+    update();
+    closeMenu();
+  });
+
+document.getElementById("reset")
+  .addEventListener("click", () => {
+    if (confirm("ยืนยันรีเซ็ตเป็น 0?")) {
+      count = 0;
+      update();
+      closeMenu();
+    }
+  });
+
+document.getElementById("close")
+  .addEventListener("click", closeMenu);
+
+async function keepAwake() {
+  if (!("wakeLock" in navigator)) return;
+  if (document.visibilityState !== "visible") return;
+  if (wakePending) return;
+  if (wakeLock && !wakeLock.released) return;
+
+  wakePending = true;
+
+  try {
+    wakeLock = await navigator.wakeLock.request("screen");
+  } catch (error) {
+    // Continue normally.
+  } finally {
+    wakePending = false;
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") {
+    keepAwake();
+  }
 });
 </script>
 
